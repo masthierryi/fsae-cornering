@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FSAE Hairpin Geometry</title>
+    <link rel="stylesheet" href="/StudyConv/shared/sidebar.css">
+    <link rel="stylesheet" href="/StudyConv/shared/tools.css">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="/StudyConv/shared/sidebar.js"></script>
+    <script type="module" src="/StudyConv/shared/themes.js"></script>
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="tool-dock fsae-dock">
+    <strong>FSAE Hairpin Geometry</strong>
+    <button class="palette-toggle" type="button" data-theme-toggle title="Color palette" aria-label="Color palette">🎨</button>
+</header>
+<app-sidebar site="fsae-cornering"></app-sidebar>
+<nav class="side-nav" aria-label="Screen navigation">
+    <a href="#setup" aria-current="page">Geometry</a>
+    <a href="#simulation">Simulation</a>
+    <a href="#results">Results</a>
+</nav>
+
+<main id="app">
+<section aria-label="Geometry and model assumptions" class="screen setup-screen" id="setup">
+<div class="screen-inner">
+  <header class="slide-header">
+    <div>
+      <h1>Geometry and model assumptions</h1>
+      <p class="subtitle">Define the track and vehicle dimensions, and review the assumptions used in the calculation.</p>
+    </div>
+  </header>
+
+  <div class="screen-content setup-grid">
+    <section aria-labelledby="h01" class="panel setup-inputs">
+      <h2 id="h01">Track and vehicle geometry</h2>
+      <div class="fields">
+        <label>Outer track radius (m)<input id="ro" min="0.1" step="any" type="number" value="4.50"/></label>
+        <label>Track width (m)<input id="pw" min="0.1" step="any" type="number" value="3.50"/></label>
+        <label>Safety clearance (m)<input id="mg" min="0" step="any" type="number" value="0.10"/></label>
+        <label>Overall width T (m)<input id="w" min="0.01" step="any" type="number" value="1.44"/></label>
+        <label>Wheelbase L (m)<input id="l" min="0.01" step="any" type="number" value="1.55"/></label>
+        <label>Maximum vehicle track width (m)<input id="t" min="0.01" step="any" type="number" value="1.27"/></label>
+        <label>Kingpin track width t<sub>kp</sub> (m)<input id="tkp" min="0.01" step="any" type="number" value="1.20"/></label>
+        <label>Front overhang (m)<input id="bf" min="0" step="any" type="number" value="0.30"/></label>
+        <label>Rear overhang (m)<input id="br" min="0" step="any" type="number" value="0.30"/></label>
+      </div>
+      <p class="status" id="geometry-error" role="status" hidden></p>
+      <div class="definitions note">
+        <p><b>Maximum vehicle track width:</b> largest transverse distance between tire centers on the front or rear axle, used as a visual axle reference.</p>
+        <p><b>Kingpin track width (t<sub>kp</sub>):</b> transverse distance between the kingpin axis projections on the ground, used in the Ackermann calculation.</p>
+        <p><b>Overhangs and clearance:</b> distances from the axles to the rectangular envelope extremities and the required minimum margin to the track boundaries.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="h09" class="panel assumptions-panel">
+      <h2 id="h09">Model simplifications, assumptions, and equations</h2>
+      <div class="assumptions-body">
+        <div class="assumption-block">
+          <h3>Assumptions and simplifications</h3>
+          <ul>
+            <li><b>Pure kinematics (α = 0):</b> low-speed regime with no slip angles, lateral load transfer, or friction saturation (μ).</li>
+            <li><b>Rigid planar 2D model:</b> excludes roll, suspension travel (<i>bump/roll steer</i>), <i>camber</i>, and <i>caster</i>.</li>
+            <li><b>Linearized steering linkage:</b> constant gain G (mm/°) applied to the average (δ<sub>i</sub> + δ<sub>o</sub>)/2, with no arm nonlinearities or lock-near-stop behavior.</li>
+            <li><b>Constant i<sub>v/p</sub> ratio and no transition spiral:</b> ignores steering-column joint angular fluctuation and directly connects the straights to the semicircle.</li>
+            <li><b>Rectangular envelope:</b> collision is checked using the T × (L + b<sub>f</sub> + b<sub>r</sub>) rectangle around the ICR; drawn wheels are illustrative.</li>
+          </ul>
+        </div>
+
+        <div class="assumption-block">
+          <h3>Main equations</h3>
+          <div class="eq-list">
+            <div class="eq-item">
+              <span class="eq-title">1. Tangent shifted semicircle (0% = inner boundary, 100% = outer boundary)</span>
+              <code>r<sub>in,out</sub> = r<sub>i</sub> + T/2 + (track_width − T)·(x<sub>i,f</sub>/100)  |  c<sub>x</sub> = (r<sub>in</sub> − r<sub>out</sub>)/2  |  R = (r<sub>in</sub> + r<sub>out</sub>)/2</code>
+            </div>
+            <div class="eq-item">
+              <span class="eq-title">2. Geometric steering and partial Ackermann (A)</span>
+              <code>δ<sub>i,100%</sub> = arctan(L / (R − t<sub>kp</sub>/2))  |  δ<sub>o,100%</sub> = arctan(L / (R + t<sub>kp</sub>/2))  |  δ<sub>o</sub> = δ<sub>i</sub> − A·(δ<sub>i</sub> − δ<sub>o,100%</sub>)</code>
+            </div>
+            <div class="eq-item">
+              <span class="eq-title">3. Rack displacement and steering-wheel rotation</span>
+              <code>y<sub>rack</sub> = G · (δ<sub>i</sub> + δ<sub>o</sub>)/2  |  θ<sub>wheel</sub> = y<sub>rack</sub> · (360° · i<sub>v/p</sub> / rack_pitch)</code>
+            </div>
+            <div class="eq-item">
+              <span class="eq-title">4. Extreme envelope radii around the ICR</span>
+              <code>R<sub>min</sub> = max(0, R − T/2)  |  R<sub>max</sub> = √[ (R + T/2)² + max(L + b<sub>f</sub>, b<sub>r</sub>)² ]</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="slide-footer">
+    <a class="next-link" href="#simulation">Simulation</a>
+  </div>
+</div>
+</section>
+
+<section aria-label="Interactive simulation" class="screen simulation-screen" id="simulation">
+<div class="screen-inner">
+  <header class="slide-header">
+    <div>
+      <h1>Interactive simulation</h1>
+      <p class="subtitle">Adjust the corner trajectory and steering-system parameters.</p>
+    </div>
+  </header>
+
+  <div class="screen-content simulation-grid">
+    <section aria-labelledby="h04" class="panel">
+      <h2 id="h04">Corner simulation</h2>
+      <canvas aria-label="Track, trajectory, envelope, and steered wheels" id="track" role="img"></canvas>
+      <div class="legend">
+        <span class="green">Minimum envelope</span>
+        <span class="blue">Rear axle center</span>
+        <span class="orange">Maximum envelope</span>
+        <span class="red">Track clearance violation</span>
+        <span class="purple">Insufficient travel</span>
+      </div>
+      <div class="rangehead"><label for="prog">Vehicle position in corner</label><output for="prog" id="progV">90°</output></div>
+      <input id="prog" max="180" min="0" step="0.1" type="range" value="90"/>
+      <div class="scale"><span>Entry — 0°</span><span>Apex — 90°</span><span>Exit — 180°</span></div>
+      <p class="note" id="motionNote"></p>
+    </section>
+
+    <div class="simulation-side">
+      <section aria-labelledby="h02" class="panel">
+        <h2 id="h02">Trajectory (entry and exit)</h2>
+        <div class="traj-grid">
+          <div>
+            <div class="rangehead"><label for="xi">Corner entry</label><output for="xi" id="xiV">72.0%</output></div>
+            <input id="xi" max="100" min="0" step="0.1" type="range" value="72.0"/>
+            <div class="scale"><span>0% — Inside</span><span>100% — Outside</span></div>
+          </div>
+          <div>
+            <div class="rangehead"><label for="xf">Corner exit</label><output for="xf" id="xfV">72.0%</output></div>
+            <input id="xf" max="100" min="0" step="0.1" type="range" value="72.0"/>
+            <div class="scale"><span>0% — Inside</span><span>100% — Outside</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h03" class="panel">
+        <h2 id="h03">Steering system</h2>
+        <div class="fields">
+          <label>Total rack travel (mm)<input id="stroke" min="0.01" step="any" type="number" value="70"/></label>
+          <label>Rack pitch (mm/revolution)<input id="pitch" min="0.01" step="any" type="number" value="20"/></label>
+          <label>Steering gain (mm/average degree)<input id="gain" min="0.001" step="any" type="number" value="1.50"/></label>
+          <label>Steering-wheel/pinion ratio<input id="ratio" min="0.001" step="any" type="number" value="1"/></label>
+          <label>Ackermann A (%)<input id="ack" step="any" type="number" value="60"/></label>
+        </div>
+        <p class="status" id="steering-error" role="status" hidden></p>
+        <p class="note">Available travel per side: <b id="half">—</b>. Steering wheel from center to lock: <b id="capacity">—</b>.</p>
+      </section>
+
+      <section aria-labelledby="h05" class="panel">
+        <h2 id="h05">Steering angles and instantaneous radii</h2>
+        <div class="live">
+          <div><span class="note">Inside wheel</span><strong class="green" id="li">—</strong></div>
+          <div><span class="note">Outside wheel</span><strong class="orange" id="lo">—</strong></div>
+        </div>
+        <div class="centered delta"><span class="note">Difference (inside − outside)</span><strong id="delta">—</strong></div>
+        <div class="radii">
+          <div><span class="note">R<sub>min</sub></span><strong class="green" id="localMin">—</strong></div>
+          <div><span class="note">Turn radius (R)</span><strong class="blue" id="localR">—</strong></div>
+          <div><span class="note">R<sub>max</sub></span><strong class="orange" id="localMax">—</strong></div>
+        </div>
+        <div class="live">
+          <div><span class="note">Steering-wheel rotation</span><strong id="lsw">—</strong></div>
+          <div><span class="note">Rack displacement</span><strong id="lrack">—</strong></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <a class="prev-link" href="#setup">Geometry</a>
+    <a class="next-link" href="#results">Results</a>
+  </div>
+</div>
+</section>
+
+<section aria-label="Sizing results" class="screen results-screen" id="results">
+<div class="screen-inner">
+  <header class="slide-header">
+    <div>
+      <h1>Sizing results</h1>
+      <p class="subtitle">Maximum maneuver requirements for selecting rack travel and steering ratio.</p>
+    </div>
+  </header>
+
+  <div class="screen-content results-grid">
+    <section aria-labelledby="h06" class="panel results-summary">
+      <h2 id="h06">Steering requirements</h2>
+      <div class="metrics">
+        <div class="metric"><span>Maximum angle — inside wheel</span><strong class="green" id="mi">—</strong></div>
+        <div class="metric"><span>Maximum angle — outside wheel</span><strong class="orange" id="mo">—</strong></div>
+        <div class="metric"><span>Maximum steering-wheel rotation</span><strong id="msw">—</strong><span>From center</span></div>
+        <div class="metric"><span>Total required travel</span><strong id="ms">—</strong><span id="single">—</span></div>
+        <div class="metric wide"><span>Actual turn radius</span><strong id="minR">—</strong><span id="radiusNote">—</span></div>
+      </div>
+      <div>
+        <div class="rangehead"><span>Available-travel utilization</span><output id="use">—</output></div>
+        <div aria-label="Travel utilization" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="meter" id="meter" role="meter"><div id="fill"></div></div>
+        <div class="scale"><span>0%</span><span>100% — Lock</span></div>
+        <div class="status" id="rackstatus" role="status"></div>
+        <div class="status" id="trackstatus" role="status"></div>
+        <p class="note" id="warning" role="status"></p>
+      </div>
+    </section>
+
+    <div class="chart-stack">
+      <section aria-labelledby="h07" class="panel">
+        <h2 id="h07">Steering angles</h2>
+        <canvas aria-label="Wheel angles through the corner" id="angles" role="img"></canvas>
+        <div class="legend"><span class="green">Inside</span><span class="orange">Outside</span></div>
+      </section>
+
+      <section aria-labelledby="h08" class="panel">
+        <h2 id="h08">Steering wheel and rack</h2>
+        <canvas aria-label="Rack displacement and steering-wheel rotation" id="combined" role="img"></canvas>
+        <div class="legend"><span class="blue">Required input</span><span class="purple">Rack stops</span></div>
+        <p class="note">Left axis: rack displacement (mm). Right axis: steering-wheel rotation (°).</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <a class="prev-link" href="#simulation">Simulation</a>
+    <span class="footer-note">Preliminary geometric trajectory model · Detailed 3D kinematics and tire dynamics evaluated in Lotus SHARK and Milliken.</span>
+    <a class="next-link" href="#setup">Back to start</a>
+  </div>
+  <footer class="site-footer">masthierryi + AI (2026)</footer>
+</div>
+</section>
+</main>
+<noscript>Enable JavaScript to use the simulator.</noscript>
+</body>
+</html>
