@@ -108,7 +108,7 @@ const observer = new ResizeObserver(render);
 for (const canvas of [track, el('angles'), el('combined')]) observer.observe(canvas);
 
 const dock = document.querySelector('.fsae-dock');
-const links = [...document.querySelectorAll('.side-nav a')];
+const links = [...dock.querySelectorAll('.screen-nav a')];
 const screens = links.map(link => document.querySelector(link.hash));
 let scrollFrame = false;
 function updateSection() {

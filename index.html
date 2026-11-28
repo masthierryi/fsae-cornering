@@ -14,14 +14,14 @@
 <body>
 <header class="tool-dock fsae-dock">
     <strong>FSAE Hairpin Geometry</strong>
+    <nav class="screen-nav" aria-label="Screen navigation">
+        <a href="#setup" aria-current="page">Geometry</a>
+        <a href="#simulation">Simulation</a>
+        <a href="#results">Results</a>
+    </nav>
     <button class="palette-toggle" type="button" data-theme-toggle title="Color palette" aria-label="Color palette">🎨</button>
 </header>
 <app-sidebar site="fsae-cornering"></app-sidebar>
-<nav class="side-nav" aria-label="Screen navigation">
-    <a href="#setup" aria-current="page">Geometry</a>
-    <a href="#simulation">Simulation</a>
-    <a href="#results">Results</a>
-</nav>
 
 <main id="app">
 <section aria-label="Geometry and model assumptions" class="screen setup-screen" id="setup">
@@ -43,7 +43,7 @@
         <label>Overall width T (m)<input id="w" min="0.01" step="any" type="number" value="1.44"/></label>
         <label>Wheelbase L (m)<input id="l" min="0.01" step="any" type="number" value="1.55"/></label>
         <label>Maximum vehicle track width (m)<input id="t" min="0.01" step="any" type="number" value="1.27"/></label>
-        <label>Kingpin track width t<sub>kp</sub> (m)<input id="tkp" min="0.01" step="any" type="number" value="1.20"/></label>
+        <label><span>Kingpin track width t<sub>kp</sub>&nbsp;(m)</span><input id="tkp" min="0.01" step="any" type="number" value="1.20"/></label>
         <label>Front overhang (m)<input id="bf" min="0" step="any" type="number" value="0.30"/></label>
         <label>Rear overhang (m)<input id="br" min="0" step="any" type="number" value="0.30"/></label>
       </div>
@@ -95,7 +95,7 @@
   </div>
 
   <div class="slide-footer">
-    <a class="next-link" href="#simulation">Simulation</a>
+    <a class="next-link" href="#simulation">Simulation <span aria-hidden="true">↓</span></a>
   </div>
 </div>
 </section>
@@ -158,7 +158,7 @@
 
       <section aria-labelledby="h05" class="panel">
         <h2 id="h05">Steering angles and instantaneous radii</h2>
-        <div class="live">
+        <div class="live wheel-angles">
           <div><span class="note">Inside wheel</span><strong class="green" id="li">—</strong></div>
           <div><span class="note">Outside wheel</span><strong class="orange" id="lo">—</strong></div>
         </div>
@@ -177,8 +177,8 @@
   </div>
 
   <div class="slide-footer">
-    <a class="prev-link" href="#setup">Geometry</a>
-    <a class="next-link" href="#results">Results</a>
+    <a class="prev-link" href="#setup"><span aria-hidden="true">↑</span> Geometry</a>
+    <a class="next-link" href="#results">Results <span aria-hidden="true">↓</span></a>
   </div>
 </div>
 </section>
@@ -229,9 +229,8 @@
   </div>
 
   <div class="slide-footer">
-    <a class="prev-link" href="#simulation">Simulation</a>
-    <span class="footer-note">Preliminary geometric trajectory model · Detailed 3D kinematics and tire dynamics evaluated in Lotus SHARK and Milliken.</span>
-    <a class="next-link" href="#setup">Back to start</a>
+    <a class="prev-link" href="#simulation"><span aria-hidden="true">↑</span> Simulation</a>
+    <a class="next-link" href="#setup">Back to start <span aria-hidden="true">↑</span></a>
   </div>
   <footer class="site-footer">masthierryi + AI (2026)</footer>
 </div>
